@@ -1,5 +1,7 @@
 ### config
 
+from typing import List
+
 from database import supabase
 from models import Usuario, UsuarioCreate, UsuarioUpdate
 
@@ -14,6 +16,21 @@ def create_user(user_data: UsuarioCreate) -> Usuario:
 ### Get user
 def get_user_by_id(id: int) -> Usuario:
     return Usuario.model_validate(client.table("usuarios").select().eq("id", id).execute())
+
+def get_user_by_name(nome: str) -> Usuario:
+    return Usuario.model_validate(client.table("usuarios").select().eq("nome", nome).execute())
+
+def get_user_by_email(email: str) -> Usuario:
+    return Usuario.model_validate(client.table("usuarios").select().eq("email", email).execute())
+
+def get_users() -> List[Usuario]:
+    return [Usuario.model_validate(user) for user in client.table("usuarios").select().execute().data]
+
+def get_users_by_city(cidade: str) -> List[Usuario]:
+    return [Usuario.model_validate(user) for user in client.table("usuarios").select().eq("cidade", cidade).execute().data]
+
+def get_users_by_state(estado: str) -> List[Usuario]:
+    return [Usuario.model_validate(user) for user in client.table("usuarios").select().eq("estado", estado).execute().data]
 
 ### Update user
 def update_user(id: int, data: UsuarioUpdate) -> Usuario:

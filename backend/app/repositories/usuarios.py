@@ -1,50 +1,32 @@
 ### config
 
-from typing import List
+from typing import Any, List
 
 from database import supabase
-from models import Usuario, UsuarioCreate, UsuarioUpdate
+from models import Usuario
 
 client = supabase
 
 ### Create user
-def create_user(user_data: UsuarioCreate) -> Usuario:
-    json_data = user_data.model_dump(mode="json")
-    response = client.table("usuarios").insert(json_data).execute()
+def create_user_repository(user_data: dict[str, Any]) -> Usuario:
+    response = client.table("usuarios").insert(user_data).execute()
     return Usuario.model_validate(response.data[0])
 
 ### Get user
-def get_user_by_id(id: int) -> Usuario:
+def get_user_by_id_repository(id: int) -> Usuario:
     return Usuario.model_validate(client.table("usuarios").select().eq("id", id).execute())
 
-def get_user_by_name(nome: str) -> Usuario:
-    return Usuario.model_validate(client.table("usuarios").select().eq("nome", nome).execute())
-
-def get_user_by_email(email: str) -> Usuario:
+def get_user_by_email_repository(email: str) -> Usuario:
     return Usuario.model_validate(client.table("usuarios").select().eq("email", email).execute())
 
-def get_users() -> List[Usuario]:
+def get_users_repository() -> List[Usuario]:
     return [Usuario.model_validate(user) for user in client.table("usuarios").select().execute().data]
 
-def get_users_by_city(cidade: str) -> List[Usuario]:
-    return [Usuario.model_validate(user) for user in client.table("usuarios").select().eq("cidade", cidade).execute().data]
-
-def get_users_by_state(estado: str) -> List[Usuario]:
-    return [Usuario.model_validate(user) for user in client.table("usuarios").select().eq("estado", estado).execute().data]
-
 ### Update user
-def update_user(id: int, data: UsuarioUpdate) -> Usuario:
-    user: Usuario = get_user_by_id(id)
-    if not user:
-        raise Exception("Usuário não encontrado")
-    json_data = data.model_dump(mode="json", exclude_unset=True)
-    response = client.table("usuarios").update(json_data).eq("id", id).execute()
-
+def update_user_repository(id: int, data: dict[str, Any]) -> Usuario:
+    response = client.table("usuarios").update(data).eq("id", id).execute()
     return Usuario.model_validate(response.data[0])
 
 ### delete user
-def delete_user(id: int) -> None:
-    user: Usuario = get_user_by_id(id)
-    if not user:
-        raise Exception("Usuário não encontrado")
+def delete_user_repository(id: int) -> None:
     client.table("usuarios").delete().eq("id", id).execute()

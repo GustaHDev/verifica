@@ -1,5 +1,3 @@
-from realtime import List
-
 from repositories.usuarios import ( 
     create_user_repository,
     delete_user_repository,
@@ -45,7 +43,7 @@ def update_user_service(
     user_data: UsuarioUpdate
 ) -> Usuario:
 
-    user = get_user_by_email_repository(id)
+    user = get_user_by_id_repository(id)
 
     if user is None:
         raise ValueError("Usuário não encontrado")

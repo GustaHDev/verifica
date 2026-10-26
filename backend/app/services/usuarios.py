@@ -43,10 +43,7 @@ def update_user_service(
     user_data: UsuarioUpdate
 ) -> Usuario:
 
-    user = get_user_by_id_repository(id)
-
-    if user is None:
-        raise ValueError("Usuário não encontrado")
+    get_user_by_id_service(id)
 
     data = user_data.model_dump(
         exclude_unset=True,
@@ -67,9 +64,5 @@ def update_user_service(
     return updated_user
 
 def delete_user_service(id: int) -> None:
-    user = get_user_by_id_repository(id)
-
-    if user is None:
-        raise ValueError("Usuário não encontrado")
-
+    get_user_by_id_service(id)
     delete_user_repository(id)

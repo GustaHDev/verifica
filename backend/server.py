@@ -4,11 +4,14 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent / "app"))
 
 from fastapi import FastAPI
-from routers.usuarios import router as usuarios_router
+from app.routers.usuarios import router as usuarios_router
+from app.routers.endereco import router as enderecos_router
+
 
 app = FastAPI()
 
 app.include_router(usuarios_router)
+app.include_router(enderecos_router)
 
 
 @app.get("/")

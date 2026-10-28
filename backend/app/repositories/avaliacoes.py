@@ -11,7 +11,7 @@ def create_avaliacao_repository(avaliacao_data: dict[str, Any]) -> Avaliacao:
     return Avaliacao.model_validate(response.data[0])
 
 def get_avaliacao_by_id_repository(id: int) -> Avaliacao:
-    return Avaliacao.model_validate(client.table("avaliacoes").select().eq("id", id).execute())
+    return Avaliacao.model_validate(client.table("avaliacoes").select().eq("id", id).execute().data[0])
 
 def get_avaliacoes_by_user_id_repository(user_id: int) -> List[Avaliacao]:
     return [Avaliacao.model_validate(avaliacao) for avaliacao in client.table("avaliacoes").select().eq("id_usuario", user_id).execute().data]

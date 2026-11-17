@@ -22,9 +22,7 @@ router = APIRouter(
 @router.post("/", response_model=ResponseModel, status_code=201)
 def create_user(user_data: UsuarioCreate):
     try:
-        user = create_user_service(user_data)
-        return ResponseModel(message="Usuário criado com sucesso",
-                             data=user,)
+        return create_user_service(user_data)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     except Exception as e:

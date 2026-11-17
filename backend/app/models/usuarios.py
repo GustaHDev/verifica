@@ -2,15 +2,15 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-class UsuarioCreate(BaseModel):
+class UsuarioBase(BaseModel):
     nome: str
-    email: str
     assinante: bool
+
+class UsuarioCreate(UsuarioBase):
+    pass
 
 class UsuarioUpdate(BaseModel):
     nome: str | None = None
-    email: str | None = None
-    assinante: bool | None = None
 
 class Usuario(UsuarioCreate):
     id: int

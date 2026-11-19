@@ -1,17 +1,20 @@
 from datetime import datetime
+from enum import Enum
 
 from pydantic import BaseModel
 
-class UsuarioBase(BaseModel):
-    nome: str
-    assinante: bool
 
-class UsuarioCreate(UsuarioBase):
-    pass
+class Plano(str, Enum):
+    free = "free"
+    premium = "premium"
+
+
+class UsuarioOut(BaseModel):
+    id: str
+    nome: str | None = None
+    plano: Plano
+    criado_em: datetime
+
 
 class UsuarioUpdate(BaseModel):
-    nome: str | None = None
-
-class Usuario(UsuarioCreate):
-    id: int
-    criado_em: datetime
+    nome: str

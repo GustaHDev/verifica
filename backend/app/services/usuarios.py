@@ -1,68 +1,10 @@
-from repositories.usuarios import ( 
-    create_user_repository,
-    delete_user_repository,
-    get_user_by_email_repository, 
-    get_user_by_id_repository, 
-    get_users_repository,
-    update_user_repository,
-)
-from models.usuarios import Usuario, UsuarioCreate, UsuarioUpdate
+from app.models.usuarios import UsuarioOut, UsuarioUpdate
+from app.repositories import usuarios as repo
 
 
-def create_user_service(user_data: UsuarioCreate) -> Usuario:
-    existing_user = get_user_by_email_repository(user_data.email)
+def obter_usuario(user_id: str) -> UsuarioOut | None:
+    return repo.obter(user_id)
 
-    if existing_user:
-        raise ValueError("E-mail já cadastrado")
-    
-    return create_user_repository(
-        user_data.model_dump()
-    )
 
-def get_user_by_id_service(id: int) -> Usuario:
-    user = get_user_by_id_repository(id)
-
-    if user is None:
-        raise ValueError("Usuário não encontrado")
-    
-    return user
-
-def get_user_by_email_service(email: str) -> Usuario:
-    user = get_user_by_email_repository(email)
-
-    if user is None:
-        raise ValueError("Usuário não encontrado")
-    
-    return user
-
-def get_users_service() -> list[Usuario]:
-    return get_users_repository()
-
-def update_user_service(
-    id: int,
-    user_data: UsuarioUpdate
-) -> Usuario:
-
-    get_user_by_id_service(id)
-
-    data = user_data.model_dump(
-        exclude_unset=True,
-        exclude_none=True
-    )
-
-    if "email" in data:
-        existing_user = get_user_by_email_repository(data["email"])
-
-        if existing_user and existing_user.id != id:
-            raise ValueError("E-mail já cadastrado")
-
-    updated_user = update_user_repository(id, data)
-
-    if updated_user is None:
-        raise ValueError("Usuário não encontrado")
-
-    return updated_user
-
-def delete_user_service(id: int) -> None:
-    get_user_by_id_service(id)
-    delete_user_repository(id)
+def atualizar_usuario(user_id: str, dados: UsuarioUpdate) -> UsuarioOut | None:
+    return repo.atualizar(user_id, dados.model_dump(exclude_unset=True))

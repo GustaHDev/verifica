@@ -1,11 +1,13 @@
 import jwt
 from jwt import PyJWKClient
+
 from app.config import settings
 
 _ISSUER = f"{settings.supabase_url.rstrip('/')}/auth/v1"
-_jwks = PyJWKClient(f"{_ISSUER}/.well-known/jwks.json", cache_keys=True)
+_jwks = PyJWKClient(f"{_ISSUER}/.well-known/jwks.json")
 
-def decodificar_token(token: bytes) -> dict:
+
+def decodificar_token(token: str) -> dict:
     chave = _jwks.get_signing_key_from_jwt(token)
     return jwt.decode(
         token,

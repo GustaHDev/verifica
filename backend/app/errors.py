@@ -1,0 +1,2 @@
+class ChaveIdempotenciaDuplicada(Exception):
+    pass

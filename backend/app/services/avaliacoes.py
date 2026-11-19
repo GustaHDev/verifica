@@ -1,9 +1,14 @@
+from app.errors import ChaveIdempotenciaDuplicada
 from app.models.avaliacoes import Avaliacao, AvaliacaoCreate
 from app.repositories import avaliacoes as repo
 
 
 def criar_avaliacao(dados: AvaliacaoCreate, user_id: str, idempotency_key: str) -> Avaliacao:
-    # TODO: integrar agente (FIPE + ajuste + Tavily) — por enquanto salva com placeholders
+    existente = repo.obter_por_chave(user_id, idempotency_key)
+    if existente:
+        return existente
+
+    # TODO: substituir placeholders pelo resultado real do agente (passo 5)
     linha = {
         **dados.model_dump(mode="json"),
         "user_id": user_id,
@@ -12,7 +17,10 @@ def criar_avaliacao(dados: AvaliacaoCreate, user_id: str, idempotency_key: str) 
         "preco_ajustado": 0,
         "veredito": "pendente",
     }
-    return repo.inserir(linha)
+    try:
+        return repo.inserir(linha)
+    except ChaveIdempotenciaDuplicada:
+        return repo.obter_por_chave(user_id, idempotency_key)  # type: ignore[return-value]
 
 
 def obter_avaliacao(avaliacao_id: str, user_id: str) -> Avaliacao | None:

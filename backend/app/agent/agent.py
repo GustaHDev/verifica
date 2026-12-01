@@ -1,4 +1,5 @@
 import json
+import os
 import re
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -8,6 +9,9 @@ from pydantic import BaseModel
 
 from app.agent.tools.get_fipe import get_fipe_price
 from app.config import settings
+
+if settings.tavily_api_key:
+    os.environ["TAVILY_API_KEY"] = settings.tavily_api_key
 
 _SYSTEM_PROMPT = """\
 Você é um especialista em avaliação de preços de carros usados no Brasil.
@@ -71,7 +75,7 @@ def _criar_agente():
         model="gemini-3.8-flash",
         google_api_key=settings.google_api_key,
     )
-    tavily = TavilySearch(max_results=5, api_key=settings.tavily_api_key)
+    tavily = TavilySearch(max_results=5)
     tools = [get_fipe_price, tavily]
     return create_react_agent(llm, tools, prompt=_SYSTEM_PROMPT)
 

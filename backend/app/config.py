@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     supabase_secret_key: str
     supabase_publishable_key: str | None = None
 
+    google_api_key: str | None = None
     tavily_api_key: str | None = None
     fipe_api_token: str | None = None
 

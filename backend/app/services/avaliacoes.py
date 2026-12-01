@@ -1,3 +1,4 @@
+from app.agent.agent import executar_avaliacao
 from app.errors import ChaveIdempotenciaDuplicada
 from app.models.avaliacoes import Avaliacao, AvaliacaoCreate
 from app.repositories import avaliacoes as repo
@@ -8,14 +9,22 @@ def criar_avaliacao(dados: AvaliacaoCreate, user_id: str, idempotency_key: str) 
     if existente:
         return existente
 
-    # TODO: substituir placeholders pelo resultado real do agente (passo 5)
+    resultado = executar_avaliacao(
+        marca=dados.marca,
+        modelo=dados.modelo,
+        ano=dados.ano,
+        km=dados.km,
+        condicao=dados.condicao,
+        preco=dados.preco,
+    )
+
     linha = {
         **dados.model_dump(mode="json"),
         "user_id": user_id,
         "idempotency_key": idempotency_key,
-        "preco_fipe": 0,
-        "preco_ajustado": 0,
-        "veredito": "pendente",
+        "preco_fipe": resultado.preco_fipe,
+        "preco_ajustado": resultado.preco_ajustado,
+        "veredito": resultado.veredito,
     }
     try:
         return repo.inserir(linha)

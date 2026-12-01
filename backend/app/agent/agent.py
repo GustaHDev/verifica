@@ -71,7 +71,7 @@ def _criar_agente():
         model="gemini-3.8-flash",
         google_api_key=settings.google_api_key,
     )
-    tavily = TavilySearch(max_results=5)
+    tavily = TavilySearch(max_results=5, api_key=settings.tavily_api_key)
     tools = [get_fipe_price, tavily]
     return create_react_agent(llm, tools, prompt=_SYSTEM_PROMPT)
 

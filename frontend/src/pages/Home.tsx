@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../contexts/AuthContext";
 import { criarAvaliacao } from "../lib/api";
+import { salvarAvaliacaoLocal } from "../lib/localHistory";
 import type { AvaliacaoCreate } from "../types";
 
 export default function Home() {
@@ -36,11 +37,10 @@ export default function Home() {
         throw new Error("Preencha todos os campos obrigatorios.");
       }
 
-      if (!user) {
-        throw new Error("Para avaliar, faca login ou cadastre-se.");
-      }
-
       const avaliacao = await criarAvaliacao(form);
+      if (!user) {
+        salvarAvaliacaoLocal(avaliacao);
+      }
       navigate(`/resultado/${avaliacao.id}`);
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro inesperado");

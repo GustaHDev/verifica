@@ -80,8 +80,13 @@ def _criar_agente():
     return create_react_agent(llm, tools, prompt=_SYSTEM_PROMPT)
 
 
-def _extrair_resultado(texto: str) -> ResultadoAvaliacao:
-    match = re.search(r"\[RESULTADO\]\s*(.*?)\s*\[/RESULTADO\]", texto, re.DOTALL)
+def _extrair_resultado(conteudo: str | list) -> ResultadoAvaliacao:
+    if isinstance(conteudo, list):
+        conteudo = "".join(
+            bloco if isinstance(bloco, str) else bloco.get("text", "")
+            for bloco in conteudo
+        )
+    match = re.search(r"\[RESULTADO\]\s*(.*?)\s*\[/RESULTADO\]", conteudo, re.DOTALL)
     if not match:
         raise ValueError("Agente não retornou resultado estruturado")
     dados = json.loads(match.group(1))

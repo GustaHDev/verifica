@@ -13,6 +13,20 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   };
 }
 
+async function getOptionalAuthHeaders(): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+  } catch {
+    // sem auth — continua como anônimo
+  }
+  return headers;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = await getAuthHeaders();
   const res = await fetch(`${API_URL}${path}`, {
@@ -27,9 +41,23 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.json();
 }
 
+async function requestOptionalAuth<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = await getOptionalAuthHeaders();
+  const res = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: { ...headers, ...options.headers },
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const detail = body?.detail || `Erro ${res.status}`;
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
 export async function criarAvaliacao(dados: AvaliacaoCreate): Promise<AvaliacaoOut> {
   const idempotencyKey = crypto.randomUUID();
-  return request<AvaliacaoOut>("/avaliacoes", {
+  return requestOptionalAuth<AvaliacaoOut>("/avaliacoes", {
     method: "POST",
     body: JSON.stringify(dados),
     headers: { "idempotency-key": idempotencyKey },
@@ -41,7 +69,7 @@ export async function listarAvaliacoes(): Promise<AvaliacaoOut[]> {
 }
 
 export async function obterAvaliacao(id: string): Promise<AvaliacaoOut> {
-  return request<AvaliacaoOut>(`/avaliacoes/${id}`);
+  return requestOptionalAuth<AvaliacaoOut>(`/avaliacoes/${id}`);
 }
 
 export async function obterPerfil(): Promise<UsuarioOut> {

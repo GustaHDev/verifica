@@ -22,14 +22,7 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/cadastro" element={<Cadastro />} />
-              <Route
-                path="/resultado/:id"
-                element={
-                  <ProtectedRoute>
-                    <Resultado />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/resultado/:id" element={<Resultado />} />
               <Route
                 path="/historico"
                 element={

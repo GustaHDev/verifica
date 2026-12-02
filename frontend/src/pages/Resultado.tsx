@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useAuthContext } from "../contexts/AuthContext";
 import { obterAvaliacao } from "../lib/api";
 import type { AvaliacaoOut } from "../types";
 import ResultadoCard from "../components/ResultadoCard";
 
 export default function Resultado() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuthContext();
   const [avaliacao, setAvaliacao] = useState<AvaliacaoOut | null>(null);
   const [erro, setErro] = useState("");
   const [loading, setLoading] = useState(true);
@@ -28,9 +30,15 @@ export default function Resultado() {
         &larr; Nova avaliacao
       </Link>
       <ResultadoCard avaliacao={avaliacao} />
-      <Link to="/historico" className="btn-secondary">
-        Ver historico
-      </Link>
+      {user ? (
+        <Link to="/historico" className="btn-secondary">
+          Ver historico
+        </Link>
+      ) : (
+        <p className="form-note">
+          <a href="/login">Faca login</a> para salvar suas avaliacoes no historico.
+        </p>
+      )}
     </div>
   );
 }

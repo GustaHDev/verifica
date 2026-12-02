@@ -4,10 +4,11 @@ from app.models.avaliacoes import Avaliacao, AvaliacaoCreate
 from app.repositories import avaliacoes as repo
 
 
-def criar_avaliacao(dados: AvaliacaoCreate, user_id: str, idempotency_key: str) -> Avaliacao:
-    existente = repo.obter_por_chave(user_id, idempotency_key)
-    if existente:
-        return existente
+def criar_avaliacao(dados: AvaliacaoCreate, user_id: str | None, idempotency_key: str) -> Avaliacao:
+    if user_id:
+        existente = repo.obter_por_chave(user_id, idempotency_key)
+        if existente:
+            return existente
 
     resultado = executar_avaliacao(
         marca=dados.marca,
@@ -29,10 +30,12 @@ def criar_avaliacao(dados: AvaliacaoCreate, user_id: str, idempotency_key: str) 
     try:
         return repo.inserir(linha)
     except ChaveIdempotenciaDuplicada:
-        return repo.obter_por_chave(user_id, idempotency_key)  # type: ignore[return-value]
+        if user_id:
+            return repo.obter_por_chave(user_id, idempotency_key)  # type: ignore[return-value]
+        raise
 
 
-def obter_avaliacao(avaliacao_id: str, user_id: str) -> Avaliacao | None:
+def obter_avaliacao(avaliacao_id: str, user_id: str | None) -> Avaliacao | None:
     return repo.obter(avaliacao_id, user_id)
 
 

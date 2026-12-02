@@ -25,5 +25,5 @@ class AvaliacaoOut(AvaliacaoBase):
 
 
 class Avaliacao(AvaliacaoOut):
-    user_id: str
+    user_id: str | None = None
     idempotency_key: str

@@ -22,16 +22,11 @@ def inserir(linha: dict[str, Any]) -> Avaliacao:
     return Avaliacao.model_validate(dados)
 
 
-def obter(avaliacao_id: str, user_id: str) -> Avaliacao | None:
-    linhas = (
-        supabase.table(_TABELA)
-        .select("*")
-        .eq("id", avaliacao_id)
-        .eq("user_id", user_id)
-        .limit(1)
-        .execute()
-        .data
-    )
+def obter(avaliacao_id: str, user_id: str | None) -> Avaliacao | None:
+    query = supabase.table(_TABELA).select("*").eq("id", avaliacao_id)
+    if user_id:
+        query = query.eq("user_id", user_id)
+    linhas = query.limit(1).execute().data
     if not linhas:
         return None
     return Avaliacao.model_validate(linhas[0])

@@ -5,6 +5,11 @@ import { criarAvaliacao } from "../lib/api";
 import { salvarAvaliacaoLocal } from "../lib/localHistory";
 import type { AvaliacaoCreate } from "../types";
 
+const ANO_MIN = 1980;
+const ANO_MAX = new Date().getFullYear() + 1;
+const KM_MAX = 999_999;
+const CONDICAO_MAX = 1000;
+
 export default function Home() {
   const { user } = useAuthContext();
   const navigate = useNavigate();
@@ -33,8 +38,26 @@ export default function Home() {
     setLoading(true);
 
     try {
-      if (!form.marca || !form.modelo || !form.condicao) {
-        throw new Error("Preencha todos os campos obrigatorios.");
+      if (!form.marca.trim() || !form.modelo.trim() || !form.condicao.trim()) {
+        throw new Error("Preencha todos os campos obrigatórios.");
+      }
+      if (form.marca.length > 50) {
+        throw new Error("Marca deve ter no máximo 50 caracteres.");
+      }
+      if (form.modelo.length > 80) {
+        throw new Error("Modelo deve ter no máximo 80 caracteres.");
+      }
+      if (form.ano < ANO_MIN || form.ano > ANO_MAX) {
+        throw new Error(`Ano deve ser entre ${ANO_MIN} e ${ANO_MAX}.`);
+      }
+      if (form.km < 0 || form.km > KM_MAX) {
+        throw new Error(`Quilometragem deve ser entre 0 e ${KM_MAX.toLocaleString()}.`);
+      }
+      if (form.condicao.length > CONDICAO_MAX) {
+        throw new Error(`Descrição da condição muito longa (máximo ${CONDICAO_MAX} caracteres).`);
+      }
+      if (form.preco !== null && form.preco <= 0) {
+        throw new Error("Preço deve ser maior que zero.");
       }
 
       const avaliacao = await criarAvaliacao(form);
@@ -67,6 +90,7 @@ export default function Home() {
               name="marca"
               type="text"
               placeholder="Ex: Volkswagen"
+              maxLength={50}
               value={form.marca}
               onChange={handleChange}
               required
@@ -80,6 +104,7 @@ export default function Home() {
               name="modelo"
               type="text"
               placeholder="Ex: Gol"
+              maxLength={80}
               value={form.modelo}
               onChange={handleChange}
               required
@@ -92,8 +117,8 @@ export default function Home() {
               id="ano"
               name="ano"
               type="number"
-              min={1980}
-              max={new Date().getFullYear() + 1}
+              min={ANO_MIN}
+              max={ANO_MAX}
               value={form.ano}
               onChange={handleChange}
               required
@@ -107,6 +132,7 @@ export default function Home() {
               name="km"
               type="number"
               min={0}
+              max={KM_MAX}
               placeholder="Ex: 50000"
               value={form.km || ""}
               onChange={handleChange}
@@ -120,6 +146,7 @@ export default function Home() {
               id="condicao"
               name="condicao"
               placeholder="Descreva a condicao do veiculo: estado da pintura, pneus, motor, historico de acidentes, modificacoes, etc."
+              maxLength={CONDICAO_MAX}
               value={form.condicao}
               onChange={handleChange}
               rows={3}
